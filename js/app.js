@@ -775,3 +775,33 @@ function getProjectHeroVisual(csId) {
 }
 
 
+
+
+/* Auto-Inject Floating CTA Button */
+(function initSouvikAiFloatingCta() {
+  function createCta() {
+    if (document.querySelector('.souvik-ai-cta')) return;
+    const cta = document.createElement('a');
+    cta.href = 'https://souvik-ai-production.up.railway.app/';
+    cta.target = '_blank';
+    cta.rel = 'noopener noreferrer';
+    cta.className = 'souvik-ai-cta';
+    cta.setAttribute('aria-label', 'Chat with Souvik AI (opens in a new tab)');
+    cta.innerHTML = `
+      <span class="souvik-ai-cta-icon-wrapper">
+        <svg class="souvik-ai-cta-icon" viewBox="0 0 24 24">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          <path d="M12 7l1.2 2.8L16 11l-2.8 1.2L12 15l-1.2-2.8L8 11l2.8-1.2L12 7z" fill="currentColor" stroke="none"></path>
+        </svg>
+        <span class="souvik-ai-cta-pulse"></span>
+      </span>
+      <span class="souvik-ai-cta-text">Chat with Souvik AI</span>
+    `;
+    document.body.appendChild(cta);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', createCta);
+  } else {
+    createCta();
+  }
+})();

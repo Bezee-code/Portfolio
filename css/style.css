@@ -84,6 +84,9 @@
   --radius-lg: 20px;
   --radius-full: 9999px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-luxury: cubic-bezier(0.16, 1, 0.3, 1);
+  --spotlight-glow: rgba(214, 199, 169, 0.068);
+  --shimmer-peak: #FFF7E4;
 }
 
 :root[data-theme="light"],
@@ -126,6 +129,8 @@ html.light-theme {
   --header-scrolled-bg: rgba(246, 244, 239, 0.88);
   --cta-surface: rgba(24, 22, 19, 0.94);
   --cta-border: rgba(24, 22, 18, 0.16);
+  --spotlight-glow: rgba(125, 98, 52, 0.045);
+  --shimmer-peak: #C5A163;
 
   --bg-dark: var(--bg-page);
   --bg-card: var(--bg-surface);
@@ -1344,9 +1349,28 @@ a {
 
 .pm-case-card.is-visible .visual-workflow-nodes .visual-flow-arrow,
 .project-hero-visual-card.is-visible .visual-workflow-nodes .visual-flow-arrow {
-  opacity: 0.65;
+  opacity: 0.72;
   color: var(--project-accent, var(--accent));
+  animation: journeyArrowFlow 3.4s var(--ease-luxury) 1.4s infinite;
 }
+
+@keyframes journeyArrowFlow {
+  0%, 100% {
+    opacity: 0.35;
+    transform: translateX(0);
+  }
+  45% {
+    opacity: 0.95;
+    transform: translateX(3px);
+  }
+}
+
+.pm-case-card.is-visible .visual-workflow-nodes :nth-child(2)  { animation-delay: 1.4s; }
+.pm-case-card.is-visible .visual-workflow-nodes :nth-child(4)  { animation-delay: 1.65s; }
+.pm-case-card.is-visible .visual-workflow-nodes :nth-child(6)  { animation-delay: 1.9s; }
+.pm-case-card.is-visible .visual-workflow-nodes :nth-child(8)  { animation-delay: 2.15s; }
+.pm-case-card.is-visible .visual-workflow-nodes :nth-child(10) { animation-delay: 2.4s; }
+.pm-case-card.is-visible .visual-workflow-nodes :nth-child(12) { animation-delay: 2.65s; }
 
 .pm-case-card.is-visible .visual-workflow-nodes :nth-child(1)  { transition-delay: 0ms; }
 .pm-case-card.is-visible .visual-workflow-nodes :nth-child(2)  { transition-delay: 110ms; }
@@ -1362,11 +1386,21 @@ a {
 .pm-case-card.is-visible .visual-workflow-nodes :nth-child(12) { transition-delay: 1210ms; }
 .pm-case-card.is-visible .visual-workflow-nodes :nth-child(13) { transition-delay: 1320ms; }
 
-.visual-workflow-nodes .visual-node-box:hover {
+.visual-workflow-nodes .visual-node-box {
+  cursor: pointer;
+}
+
+.visual-workflow-nodes .visual-node-box:hover,
+.visual-workflow-nodes .visual-node-box.is-focused-step {
   opacity: 1;
-  transform: translateY(-2px) scale(1.025);
+  transform: translateY(-3px) scale(1.03);
   background: var(--bg-surface-elevated);
+  border-color: var(--border-strong);
   box-shadow: var(--shadow-pill);
+}
+
+.visual-workflow-nodes .visual-node-box.is-focused-step .visual-node-step {
+  opacity: 1;
 }
 
 /* ==========================================================================
@@ -2377,40 +2411,272 @@ a {
 }
 
 /* ==========================================================================
-   STAGE 1, 2 & 3 CALIBRATED ENTRANCE & SCROLL REVEAL MOTION
+   WEIGHTED COUTURE MOTION ARCHITECTURE (SCROLL GAUGE, CURTAINS, GLIDERS, SPOTLIGHT)
    ========================================================================== */
-@keyframes heroEnterUp {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
+/* Hairline Top Reading-Progress Rail */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  z-index: 965;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, rgba(214, 199, 169, 0.25), var(--accent));
+  pointer-events: none;
+  will-change: transform;
 }
 
-.hero .hero-eyebrow-line { animation: heroEnterUp 420ms var(--ease-out) 60ms both; }
-.hero .hero-title { animation: heroEnterUp 540ms var(--ease-out) 140ms both; }
-.hero .hero-stage-split { animation: heroEnterUp 520ms var(--ease-out) 240ms both; }
+/* Masked Word Curtain + Champagne Shimmer Hero Entrance */
+@keyframes heroWordReveal {
+  from {
+    opacity: 0;
+    transform: translateY(112%);
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
 
-/* Scroll Reveals */
+@keyframes heroChampagneShimmer {
+  0%   { background-position: 160% 50%; }
+  45%  { background-position: -60% 50%; }
+  100% { background-position: -60% 50%; }
+}
+
+@keyframes heroSoftFloat {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.975);
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes ctaRingPing {
+  0%   { transform: scale(1); opacity: 0.7; }
+  75%  { transform: scale(2.4); opacity: 0; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+.hero-word-wrap {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding: 0.04em 0.1em 0.14em 0.02em;
+  margin: -0.04em -0.1em -0.14em -0.02em;
+}
+
+.hero-word {
+  display: inline-block;
+  will-change: transform, opacity, filter;
+  animation: heroWordReveal 820ms var(--ease-luxury) calc(110ms + var(--w, 0) * 65ms) both;
+}
+
+.hero-title-emphasis .hero-word {
+  background: linear-gradient(110deg, var(--accent) 0%, var(--shimmer-peak) 44%, var(--accent) 62%, var(--accent) 100%);
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation:
+    heroWordReveal 820ms var(--ease-luxury) calc(110ms + var(--w, 0) * 65ms) both,
+    heroChampagneShimmer 6.5s var(--ease-luxury) 1.3s infinite;
+}
+
+.hero .hero-eyebrow-line { animation: heroSoftFloat 640ms var(--ease-luxury) 40ms both; }
+.hero .hero-description { animation: heroSoftFloat 760ms var(--ease-luxury) 420ms both; }
+.hero .hero-badges-bar { animation: heroSoftFloat 760ms var(--ease-luxury) 520ms both; }
+.hero .hero-actions { animation: heroSoftFloat 760ms var(--ease-luxury) 620ms both; }
+.hero .hero-dossier-rail { animation: heroSoftFloat 860ms var(--ease-luxury) 360ms both; }
+
+.souvik-ai-cta-pulse::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: var(--status-green);
+  animation: ctaRingPing 3s var(--ease-luxury) infinite;
+}
+
+/* Liquid Sliding Active Pill Indicator Across All Tab Tracks & Steppers */
+.thinking-tabs-bar.has-glider,
+.pillar-nav-list.has-glider,
+.framework-steps-bar.has-glider,
+.career-tabs-bar.has-glider,
+.beyond-tabs-bar.has-glider,
+.project-category-tabs.has-glider {
+  position: relative;
+}
+
+.pill-glider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-elevated);
+  box-shadow: var(--shadow-pill);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: transform 420ms var(--ease-luxury), width 420ms var(--ease-luxury), height 420ms var(--ease-luxury), opacity 220ms var(--ease-out);
+  will-change: transform, width, height;
+}
+
+.pill-glider.is-ready {
+  opacity: 1;
+}
+
+.pill-glider.no-motion {
+  transition: none !important;
+}
+
+.pillar-nav-list .pill-glider {
+  border-radius: var(--radius-md);
+}
+
+.project-category-tabs .pill-glider {
+  border-radius: var(--radius-full);
+}
+
+.has-glider > [role="tab"],
+.has-glider > .category-tab-btn {
+  position: relative;
+  z-index: 1;
+}
+
+.has-glider > [role="tab"][aria-selected="true"],
+.has-glider > .category-tab-btn.active {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Staggered Field Cascade on Every Tab Switch */
+@keyframes tabFieldCascade {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.thinking-tab-panel:not([hidden]) .thinking-field,
+.framework-stage-panel:not([hidden]) .framework-stage-main,
+.framework-stage-panel:not([hidden]) .framework-stage-example,
+.career-tab-panel:not([hidden]) .timeline-entry,
+.career-tab-panel:not([hidden]) .edu-item,
+.beyond-stage-panel:not([hidden]) .beyond-stage-text,
+.beyond-stage-panel:not([hidden]) .beyond-stage-tag,
+.pillar-detail-panel:not([hidden]) > * {
+  animation: tabFieldCascade 440ms var(--ease-luxury) both;
+}
+
+.thinking-tab-panel:not([hidden]) .thinking-field:nth-child(2),
+.framework-stage-panel:not([hidden]) .framework-stage-example,
+.career-tab-panel:not([hidden]) .edu-item:nth-child(2),
+.beyond-stage-panel:not([hidden]) .beyond-stage-tag,
+.pillar-detail-panel:not([hidden]) > :nth-child(2) { animation-delay: 55ms; }
+
+.thinking-tab-panel:not([hidden]) .thinking-field:nth-child(3),
+.career-tab-panel:not([hidden]) .edu-item:nth-child(3),
+.pillar-detail-panel:not([hidden]) > :nth-child(3) { animation-delay: 110ms; }
+
+.thinking-tab-panel:not([hidden]) .thinking-field:nth-child(4),
+.pillar-detail-panel:not([hidden]) > :nth-child(4) { animation-delay: 165ms; }
+
+/* Weighted Scroll-Triggered Blur Clearance */
 .section-header,
 .category-group-header,
+.hero-impact-bar,
+.editorial-quote-band,
+.cv-dossier-sheet,
+.pillar-explorer,
+.framework-stepper-wrap,
+.career-tabs-wrap,
+.beyond-explorer-wrap,
 .pm-case-card,
 .why-card,
 .cert-card,
 .beyond-card,
-.pm-step-card {
+.pm-step-card,
+.contact-sheet,
+.matrix-cell {
   opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 540ms var(--ease-out), transform 540ms var(--ease-out), background-color 220ms var(--ease-out), box-shadow 220ms var(--ease-out);
+  transform: translateY(28px) scale(0.988);
+  filter: blur(5px);
+  transition:
+    opacity 780ms var(--ease-luxury),
+    transform 780ms var(--ease-luxury),
+    filter 780ms var(--ease-luxury),
+    background-color 220ms var(--ease-out),
+    box-shadow 260ms var(--ease-out);
 }
 
 .section-header.is-visible,
 .category-group-header.is-visible,
+.hero-impact-bar.is-visible,
+.editorial-quote-band.is-visible,
+.cv-dossier-sheet.is-visible,
+.pillar-explorer.is-visible,
+.framework-stepper-wrap.is-visible,
+.career-tabs-wrap.is-visible,
+.beyond-explorer-wrap.is-visible,
 .pm-case-card.is-visible,
 .why-card.is-visible,
 .cert-card.is-visible,
 .beyond-card.is-visible,
-.pm-step-card.is-visible {
+.pm-step-card.is-visible,
+.contact-sheet.is-visible,
+.matrix-cell.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: blur(0);
+}
+
+.pm-case-card.is-visible:hover {
+  transform: translateY(-3px);
+}
+
+/* Impact & Case Study KPI Waterfall Staggers */
+.hero-impact-bar .impact-card,
+.pm-case-card .pm-kpi-card {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 560ms var(--ease-luxury), transform 560ms var(--ease-luxury);
+}
+
+.hero-impact-bar.is-visible .impact-card,
+.pm-case-card.is-visible .pm-kpi-card {
   opacity: 1;
   transform: translateY(0);
 }
+
+.hero-impact-bar.is-visible .impact-card:nth-child(1) { transition-delay: 80ms; }
+.hero-impact-bar.is-visible .impact-card:nth-child(2) { transition-delay: 155ms; }
+.hero-impact-bar.is-visible .impact-card:nth-child(3) { transition-delay: 230ms; }
+.hero-impact-bar.is-visible .impact-card:nth-child(4) { transition-delay: 305ms; }
+.hero-impact-bar.is-visible .impact-card:nth-child(5) { transition-delay: 380ms; }
+
+.pm-case-card.is-visible .pm-kpi-card:nth-child(1) { transition-delay: 120ms; }
+.pm-case-card.is-visible .pm-kpi-card:nth-child(2) { transition-delay: 210ms; }
+.pm-case-card.is-visible .pm-kpi-card:nth-child(3) { transition-delay: 300ms; }
+
+.certifications-grid .cert-card:nth-child(2) { transition-delay: 110ms; }
+.certifications-grid .cert-card:nth-child(3) { transition-delay: 220ms; }
+.certifications-grid .cert-card:nth-child(4) { transition-delay: 330ms; }
 
 .pm-thinking-grid .thinking-card {
   opacity: 0;
@@ -2422,6 +2688,67 @@ a {
 .pm-case-card.is-visible .pm-thinking-grid .thinking-card:nth-child(2) { transition-delay: 160ms; opacity: 1; transform: translateY(0); }
 .pm-case-card.is-visible .pm-thinking-grid .thinking-card:nth-child(3) { transition-delay: 240ms; opacity: 1; transform: translateY(0); }
 .pm-case-card.is-visible .pm-thinking-grid .thinking-card:nth-child(4) { transition-delay: 320ms; opacity: 1; transform: translateY(0); }
+
+/* Whisper Champagne Cursor Spotlight + Button Arrow Glide (Pointer Devices) */
+@media (hover: hover) and (pointer: fine) {
+  .pm-case-card,
+  .hero-dossier-rail,
+  .cert-card,
+  .pillar-detail-stage,
+  .contact-sheet,
+  .matrix-cell {
+    position: relative;
+  }
+
+  .pm-case-card::before,
+  .hero-dossier-rail::before,
+  .cert-card::before,
+  .pillar-detail-stage::before,
+  .contact-sheet::before,
+  .matrix-cell::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(460px circle at var(--spot-x, 50%) var(--spot-y, 50%), var(--spotlight-glow), transparent 65%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+    transition: opacity 320ms var(--ease-out);
+  }
+
+  .pm-case-card:hover::before,
+  .hero-dossier-rail:hover::before,
+  .cert-card:hover::before,
+  .pillar-detail-stage:hover::before,
+  .contact-sheet:hover::before,
+  .matrix-cell:hover::before {
+    opacity: 1;
+  }
+
+  .pm-case-card > *,
+  .hero-dossier-rail > *,
+  .cert-card > *,
+  .pillar-detail-stage > *,
+  .contact-sheet > *,
+  .matrix-cell > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .btn-primary .btn-arrow,
+  .btn-text-link .ui-svg {
+    transition: transform 220ms var(--ease-luxury);
+  }
+
+  .btn-primary:hover .btn-arrow {
+    transform: translateX(4px);
+  }
+
+  .btn-text-link:hover .ui-svg {
+    transform: translateY(-1px);
+  }
+}
 
 /* ==========================================================================
    RESPONSIVE DESIGN (Laptop / Tablet / Mobile 390x844)
@@ -2661,28 +2988,64 @@ a {
   html {
     scroll-behavior: auto;
   }
+  .scroll-progress-bar,
+  .pill-glider,
+  .souvik-ai-cta-pulse::after {
+    transition: none !important;
+    animation: none !important;
+  }
   .hero .hero-eyebrow-line,
   .hero .hero-title,
+  .hero-word,
+  .hero-title-emphasis .hero-word,
+  .hero .hero-description,
+  .hero .hero-badges-bar,
+  .hero .hero-actions,
+  .hero .hero-dossier-rail,
   .hero .hero-stage-split,
   .souvik-ai-cta,
   .section-header,
   .category-group-header,
+  .hero-impact-bar,
+  .hero-impact-bar .impact-card,
+  .editorial-quote-band,
+  .cv-dossier-sheet,
+  .pillar-explorer,
+  .framework-stepper-wrap,
+  .career-tabs-wrap,
+  .beyond-explorer-wrap,
   .pm-case-card,
+  .pm-case-card .pm-kpi-card,
   .why-card,
   .cert-card,
   .beyond-card,
   .pm-step-card,
+  .contact-sheet,
+  .matrix-cell,
   .pm-thinking-grid .thinking-card,
   .thinking-tab-panel,
+  .thinking-tab-panel .thinking-field,
   .pillar-detail-panel,
+  .pillar-detail-panel > *,
   .framework-stage-panel,
+  .framework-stage-panel > *,
   .career-tab-panel,
+  .career-tab-panel .timeline-entry,
+  .career-tab-panel .edu-item,
   .beyond-stage-panel,
+  .beyond-stage-panel > *,
   .visual-workflow-nodes .visual-node-box,
   .visual-workflow-nodes .visual-flow-arrow {
     animation: none !important;
     transition: none !important;
     opacity: 1 !important;
     transform: none !important;
+    filter: none !important;
+  }
+  .hero-title-emphasis .hero-word {
+    background: none !important;
+    -webkit-background-clip: initial !important;
+    background-clip: initial !important;
+    color: var(--accent) !important;
   }
 }

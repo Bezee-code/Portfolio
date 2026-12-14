@@ -17,6 +17,7 @@
   </script>
 </head>
 <body>
+  <div id="scrollProgressBar" class="scroll-progress-bar" aria-hidden="true"></div>
 
   <!-- Single-Line Fixed Header (Transparent at y=0, Crisp Backdrop on Scroll) -->
   <header id="fullTopHeader" class="full-top-header">
@@ -85,8 +86,15 @@
       <span>SENIOR MANAGER @ CK BIRLA GROUP &bull; IIM CALCUTTA MBA</span>
     </div>
 
-    <h1 class="hero-title">
-      Building <span class="hero-title-emphasis">AI-Powered Products</span> That Solve Complex Business Problems.
+    <h1 class="hero-title" aria-label="Building AI-Powered Products That Solve Complex Business Problems.">
+      <span class="hero-word-wrap"><span class="hero-word" style="--w:0">Building</span></span>
+      <span class="hero-word-wrap hero-title-emphasis"><span class="hero-word" style="--w:1">AI-Powered</span></span>
+      <span class="hero-word-wrap hero-title-emphasis"><span class="hero-word" style="--w:2">Products</span></span>
+      <span class="hero-word-wrap"><span class="hero-word" style="--w:3">That</span></span>
+      <span class="hero-word-wrap"><span class="hero-word" style="--w:4">Solve</span></span>
+      <span class="hero-word-wrap"><span class="hero-word" style="--w:5">Complex</span></span>
+      <span class="hero-word-wrap"><span class="hero-word" style="--w:6">Business</span></span>
+      <span class="hero-word-wrap"><span class="hero-word" style="--w:7">Problems.</span></span>
     </h1>
 
     <div class="hero-stage-split">
@@ -107,7 +115,7 @@
 
         <div class="hero-actions">
           <a href="#case-studies" class="btn btn-primary">
-            View Case Studies &rarr;
+            View Case Studies <span class="btn-arrow" aria-hidden="true">&rarr;</span>
           </a>
           <a href="CV_souvik_P.pdf" download="CV_souvik_P.pdf" target="_blank" class="btn-text-link">
             <svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" aria-hidden="true">
@@ -2151,6 +2159,10 @@
       if (groupEnterprise) groupEnterprise.style.display = 'none';
       if (groupCaseStudies) groupCaseStudies.style.display = 'block';
     }
+    if (window.syncLuxuryGliders) window.syncLuxuryGliders(true);
+    document.querySelectorAll('.pm-case-card').forEach(function (card) {
+      if (card.offsetParent !== null) card.classList.add('is-visible');
+    });
   }
   </script>
 
@@ -2168,9 +2180,11 @@
 
     document.addEventListener('DOMContentLoaded', function () {
       const header = document.getElementById('fullTopHeader');
+      const progressBar = document.getElementById('scrollProgressBar');
       const navLinks = document.querySelectorAll('.header-nav-links .nav-link-item');
       const mobileToggle = document.getElementById('mobileHeaderToggle');
       const mobileDrawer = document.getElementById('mobileNavDrawer');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       if (mobileDrawer) {
         mobileDrawer.querySelectorAll('a').forEach(function (link) {
@@ -2187,6 +2201,11 @@
         if (header) {
           if (y > 24) header.classList.add('is-scrolled');
           else header.classList.remove('is-scrolled');
+        }
+        if (progressBar) {
+          const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          const ratio = Math.min(1, Math.max(0, y / maxScroll));
+          progressBar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
         }
 
         const probe = y + 140;
@@ -2214,10 +2233,49 @@
       window.addEventListener('scroll', onScroll, { passive: true });
       onScroll();
 
-      // Unified accessible progressive disclosure tab controller
+      // Liquid sliding pill gliders across tracks
+      const gliderSyncers = [];
+      function attachPillGlider(track, activeSelector) {
+        if (!track || track.dataset.gliderInit) return function () {};
+        track.dataset.gliderInit = '1';
+        track.classList.add('has-glider');
+        const glider = document.createElement('span');
+        glider.className = 'pill-glider no-motion';
+        glider.setAttribute('aria-hidden', 'true');
+        track.insertBefore(glider, track.firstChild);
+
+        function sync(animate) {
+          const active = track.querySelector(activeSelector);
+          if (!active || active.offsetWidth === 0 || active.offsetHeight === 0) return;
+          if (!animate || reducedMotion) glider.classList.add('no-motion');
+          glider.style.width = active.offsetWidth + 'px';
+          glider.style.height = active.offsetHeight + 'px';
+          glider.style.transform = 'translate3d(' + active.offsetLeft + 'px, ' + active.offsetTop + 'px, 0)';
+          glider.classList.add('is-ready');
+          if (!animate || reducedMotion) {
+            void glider.offsetWidth;
+            glider.classList.remove('no-motion');
+          }
+        }
+        gliderSyncers.push(sync);
+        requestAnimationFrame(function () { sync(false); });
+        return sync;
+      }
+
+      window.syncLuxuryGliders = function (animate) {
+        gliderSyncers.forEach(function (fn) { fn(animate); });
+      };
+
+      // Attach glider for project category filter strip
+      const filterTrack = document.querySelector('.project-category-tabs');
+      if (filterTrack) attachPillGlider(filterTrack, '.category-tab-btn.active');
+
+      // Unified accessible progressive disclosure tab controller + gliders
       document.querySelectorAll('[data-tab-group]').forEach(function (group) {
         const tabs = Array.from(group.querySelectorAll(':scope [role="tab"]'));
         const panels = Array.from(group.querySelectorAll(':scope [role="tabpanel"]'));
+        const tabTrack = tabs.length ? tabs[0].parentElement : null;
+        const syncGlider = tabTrack ? attachPillGlider(tabTrack, '[role="tab"][aria-selected="true"]') : function () {};
 
         function activate(index) {
           tabs.forEach(function (t, idx) {
@@ -2232,6 +2290,7 @@
               p.setAttribute('hidden', '');
             }
           });
+          syncGlider(true);
         }
 
         tabs.forEach(function (tab, idx) {
@@ -2253,6 +2312,35 @@
           });
         });
       });
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () { window.syncLuxuryGliders(false); });
+      }
+      window.addEventListener('resize', function () { window.syncLuxuryGliders(false); });
+
+      // Interactive focus state for individual journey nodes
+      document.querySelectorAll('.visual-workflow-nodes').forEach(function (rail) {
+        const nodes = Array.from(rail.querySelectorAll('.visual-node-box'));
+        nodes.forEach(function (node) {
+          node.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const already = node.classList.contains('is-focused-step');
+            nodes.forEach(function (n) { n.classList.remove('is-focused-step'); });
+            if (!already) node.classList.add('is-focused-step');
+          });
+        });
+      });
+
+      // Whisper Champagne Cursor Spotlight tracking (pointer devices only)
+      if (!reducedMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        document.querySelectorAll('.pm-case-card, .hero-dossier-rail, .cert-card, .pillar-detail-stage, .contact-sheet, .matrix-cell').forEach(function (card) {
+          card.addEventListener('pointermove', function (e) {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--spot-x', (e.clientX - rect.left) + 'px');
+            card.style.setProperty('--spot-y', (e.clientY - rect.top) + 'px');
+          }, { passive: true });
+        });
+      }
 
       // CV Highlights toggle
       const cvToggle = document.getElementById('cvHighlightsToggle');
@@ -2280,9 +2368,54 @@
         });
       });
 
-      const revealTargets = document.querySelectorAll('.section-header, .category-group-header, .pm-case-card, .project-hero-visual-card, .pm-thinking-grid-section, .thinking-card, .why-card, .cert-card, .beyond-card, .pm-step-card');
+      // Safe KPI metric count-up preserving verbatim ranges & units
+      function animateMetric(el) {
+        if (!el || el.dataset.counted || reducedMotion) return;
+        el.dataset.counted = '1';
+        const finalStr = el.textContent.trim();
+        const rangeMatch = finalStr.match(/^(\d+)-(\d+)(.*)$/);
+        const singleMatch = !rangeMatch ? finalStr.match(/^([₹$+<\s]*)(\d+(?:\.\d+)?)(.*)$/) : null;
+        if (!rangeMatch && !singleMatch) return;
+        const duration = 950;
+        const startTime = performance.now();
+        function tick(now) {
+          const t = Math.min(1, (now - startTime) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          if (t >= 1) {
+            el.textContent = finalStr;
+            return;
+          }
+          if (rangeMatch) {
+            const a = Math.round(eased * parseInt(rangeMatch[1], 10));
+            const b = Math.round(eased * parseInt(rangeMatch[2], 10));
+            el.textContent = a + '-' + b + rangeMatch[3];
+          } else {
+            const prefix = singleMatch[1];
+            const numStr = singleMatch[2];
+            const suffix = singleMatch[3];
+            const decimals = (numStr.split('.')[1] || '').length;
+            el.textContent = prefix + (eased * parseFloat(numStr)).toFixed(decimals) + suffix;
+          }
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
 
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+      function revealElement(el) {
+        if (el.classList.contains('is-visible')) return;
+        el.classList.add('is-visible');
+        if (el.classList.contains('hero-impact-bar')) {
+          el.querySelectorAll('.impact-val').forEach(animateMetric);
+        }
+        if (el.classList.contains('pm-case-card')) {
+          el.querySelectorAll('.pm-kpi-val').forEach(animateMetric);
+        }
+        requestAnimationFrame(function () { window.syncLuxuryGliders(false); });
+      }
+
+      const revealTargets = document.querySelectorAll('.section-header, .category-group-header, .hero-impact-bar, .editorial-quote-band, .cv-dossier-sheet, .pillar-explorer, .framework-stepper-wrap, .career-tabs-wrap, .beyond-explorer-wrap, .pm-case-card, .why-card, .cert-card, .beyond-card, .pm-step-card, .contact-sheet, .matrix-cell');
+
+      if (reducedMotion || !('IntersectionObserver' in window)) {
         revealTargets.forEach(function (el) { el.classList.add('is-visible'); });
         return;
       }
@@ -2290,11 +2423,11 @@
       const revealObserver = new IntersectionObserver(function (entries, observer) {
         entries.forEach(function (entry) {
           if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
+            revealElement(entry.target);
             observer.unobserve(entry.target);
           }
         });
-      }, { root: null, rootMargin: '140px 0px 140px 0px', threshold: 0.01 });
+      }, { root: null, rootMargin: '0px 0px -45px 0px', threshold: 0.02 });
 
       revealTargets.forEach(function (el) {
         revealObserver.observe(el);
